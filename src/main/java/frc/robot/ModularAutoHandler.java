@@ -1,13 +1,21 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
+import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.PathPlannerAuto;
+import com.pathplanner.lib.path.PathPlannerPath;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.commandFactories.PathToPose;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ModularAutoHandler {
 
@@ -20,6 +28,9 @@ public class ModularAutoHandler {
     public SendableChooser<String> action2;
     public SendableChooser<String> action3;
 
+    // draws the selected autos on the dashboard so drivers can check them before the match
+    private final Field2d previewField = new Field2d();
+    private String lastPreviewKey = "";
 
     public ModularAutoHandler() {
 
@@ -27,8 +38,8 @@ public class ModularAutoHandler {
 
         startingSide = new SendableChooser<String>();
         startingSide.setDefaultOption("Left", "Left");
-        // startingSide.addOption("Mid", "Mid");
-        // startingSide.addOption("Right", "Right");
+        startingSide.addOption("Mid", "Mid");
+        startingSide.addOption("Right", "Right");
 
         SmartDashboard.putData("Starting Side", startingSide);
 
@@ -40,6 +51,8 @@ public class ModularAutoHandler {
 
         action3 = createActionChooser();
         SmartDashboard.putData("Action 3", action3);
+
+        SmartDashboard.putData("Modular Auto Preview", previewField);
 
     }
 
@@ -87,6 +100,61 @@ public class ModularAutoHandler {
             PathToPose.pathToPose(auto.getStartingPose()),
             auto
         );
+    }
+
+    // call periodically while disabled, it only redraws when a selection or the alliance changes
+    public void updatePreview() {
+        boolean flip = AutoBuilder.shouldFlip();
+        String[] autoNames = { startingSide.getSelected(), action1.getSelected(), action2.getSelected(), action3.getSelected() };
+
+        String key = String.join("-", autoNames) + "-" + flip;
+        if (key.equals(lastPreviewKey)) {
+            return;
+        }
+        lastPreviewKey = key;
+
+        Pose2d previousEnd = null;
+        for (int i = 0; i < autoNames.length; i++) {
+            List<Pose2d> autoPoses = getAutoPoses(autoNames[i], flip);
+            previewField.getObject(i == 0 ? "Starting Side" : "Action " + i).setPoses(autoPoses);
+
+            if (i == 0 && !autoPoses.isEmpty()) {
+                previewField.setRobotPose(autoPoses.get(0));
+            }
+
+            if (i > 0) {
+                // the real pathfind route is made while auto runs, so this is only a straight line between the autos
+                List<Pose2d> pathfindPoses = new ArrayList<>();
+                if (previousEnd != null && !autoPoses.isEmpty()) {
+                    // lots of points so Elastic draws it as a line instead of robot outlines
+                    for (int step = 0; step <= 20; step++) {
+                        pathfindPoses.add(previousEnd.interpolate(autoPoses.get(0), step / 20.0));
+                    }
+                }
+                previewField.getObject("Pathfind " + i).setPoses(pathfindPoses);
+            }
+
+            if (!autoPoses.isEmpty()) {
+                previousEnd = autoPoses.get(autoPoses.size() - 1);
+            }
+        }
+    }
+
+    // every point along the auto's paths, flipped to the red side if needed
+    private List<Pose2d> getAutoPoses(String autoName, boolean flip) {
+        List<Pose2d> poses = new ArrayList<>();
+        if (autoName == null || autoName.equals(NONE)) {
+            return poses;
+        }
+
+        try {
+            for (PathPlannerPath path : PathPlannerAuto.getPathGroupFromAutoFile(autoName)) {
+                poses.addAll((flip ? path.flipPath() : path).getPathPoses());
+            }
+        } catch (Exception e) {
+            DriverStation.reportWarning("Couldn't draw preview for auto " + autoName + ": " + e.getMessage(), false);
+        }
+        return poses;
     }
 
 }

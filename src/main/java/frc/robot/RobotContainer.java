@@ -126,6 +126,7 @@ public class RobotContainer {
       this.visionInterface = new VisionSim(this.drivetrain);
 
       // FuelSim stuff
+      /*
 
       fuelSim.spawnStartingFuel();
       Distance robotLength = Units.Inches.of(27);
@@ -152,6 +153,7 @@ public class RobotContainer {
 
       fuelSim.start();
       fuelSim.enableAirResistance();
+      */
     }
 
     this.launcher = new LauncherSubsystem(this.launcherIO, this.drivetrain);
@@ -163,6 +165,7 @@ public class RobotContainer {
     /*
      * intake.setAngle(Units.Degrees.of(90));
      */
+    
     NamedCommands.registerCommand("Shoot", AutoPreloads.getAutoPreloads(launcher, drivetrain, revolver));
     NamedCommands.registerCommand("Intake", Commands.sequence(
         Commands.runOnce(() -> {
@@ -365,6 +368,11 @@ public class RobotContainer {
     // new JoystickButton(driver,
     // OperatorConstants.DRIVER_LT).whileTrue(launcher.adaptiveShoot(() ->
     // launcher.calculateDistance()));
+  }
+
+  // redraws the modular auto preview on the dashboard, called while disabled
+  public void updateAutoPreview() {
+    autoHandler.updatePreview();
   }
 
   public Command getAutonomousCommand() {
