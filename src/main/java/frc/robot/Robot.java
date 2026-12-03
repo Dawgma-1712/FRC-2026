@@ -19,6 +19,8 @@ import org.littletonrobotics.junction.LogFileUtil;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 
+import edu.wpi.first.wpilibj.DataLogManager;
+
 public class Robot extends LoggedRobot {
     private Command m_autonomousCommand;
     private final RobotContainer m_robotContainer;
@@ -27,6 +29,9 @@ public class Robot extends LoggedRobot {
 
         // ====== Now create RobotContainer (all subsystem initialization) ======
         m_robotContainer = new RobotContainer();
+
+        DataLogManager.start();
+        DriverStation.startDataLog(DataLogManager.getLog());
     }
 
 
