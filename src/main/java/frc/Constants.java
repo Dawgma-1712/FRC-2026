@@ -222,6 +222,8 @@ public final class Constants {
       public static final double LIMELIGHT_VIEW_RANGE = 5.0;  // distance in meters that the limelight can see
       public static final double LIMELIGHT_HORIZONTAL_FOV = Math.toRadians(82);  // in radians
       public static final double LIMELIGHT_VERTICAL_FOV = Math.toRadians(56.2);  // in radians
+      public static final int LIMELIGHT_RES_WIDTH = 1280;  // pixels, used by the PhotonLib sim
+      public static final int LIMELIGHT_RES_HEIGHT = 800;
       public static final double INCHES_PER_METER = 39.37;
 
     }

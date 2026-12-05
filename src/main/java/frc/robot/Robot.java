@@ -25,6 +25,13 @@ public class Robot extends LoggedRobot {
 
     public Robot() {
 
+        // ====== AdvantageKit setup, must start before subsystems log anything ======
+        if (RobotBase.isReal()) {
+            Logger.addDataReceiver(new WPILOGWriter());  // log file on the USB stick
+        }
+        Logger.addDataReceiver(new NT4Publisher());  // live view in AdvantageScope
+        Logger.start();
+
         // ====== Now create RobotContainer (all subsystem initialization) ======
         m_robotContainer = new RobotContainer();
     }

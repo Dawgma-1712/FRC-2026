@@ -99,6 +99,7 @@ public class IntakeIOReal implements IntakeIO {
             }
         }
         */
+
         intakeMotor.set(intakeOutput);
         intakeMotor2.set(intakeOutput);
 
@@ -119,11 +120,10 @@ public class IntakeIOReal implements IntakeIO {
     }
 
     @Override
-    public void setAngleMotorPercentOutput(double percentOutput) {  // down is positive, up is negative
+    public void setAngleMotorPercentOutput(double percentOutput) {
         // if (angleEncoder.get() <= IntakeConstants.STOWED_INTAKE_ANGLE && percentOutput < 0) return;
         // else if (angleEncoder.get() >= IntakeConstants.EXTENDED_INTAKE_ANGLE && percentOutput > 0) return;
 
-        // extended is 90, stowed is 0
         double output = Math.abs(percentOutput) < 0.15 ? 0 : percentOutput;
         angleMotor.set(output);
         angleFollowerMotor.set(-output);
