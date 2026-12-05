@@ -19,11 +19,14 @@ import frc.Constants.FieldConstants;
 import frc.Constants.LauncherConstants;
 import frc.robot.subsystems.Swerve.CommandSwerveDrivetrain;
 
+import org.littletonrobotics.junction.Logger;
+
 
 
 public class LauncherSubsystem extends SubsystemBase {
 
     LauncherIO io;
+    private final LauncherIOInputsAutoLogged inputs = new LauncherIOInputsAutoLogged();
     CommandSwerveDrivetrain drivetrain;
 
     public InterpolatingDoubleTreeMap hoodAngleMap;
@@ -83,7 +86,7 @@ public class LauncherSubsystem extends SubsystemBase {
     }
 
     public AngularVelocity getLauncherVelocity() {
-        return io.getLauncherVelocity();
+        return Units.RotationsPerSecond.of(inputs.launcherVelocityRotationsPerSec);
     }
 
     public void setKickerPercentOutput(double percentOutput) {
@@ -91,11 +94,11 @@ public class LauncherSubsystem extends SubsystemBase {
     }
 
     public AngularVelocity getKickerVelocity() {
-        return io.getKickerVelocity();
+        return Units.RotationsPerSecond.of(inputs.kickerVelocityRotationsPerSec);
     }
 
     public boolean hasFuelIntaked() {
-        return io.hasFuelIntaked();
+        return inputs.hasFuelIntaked;
     }
 
     public void setHoodPosition(Angle angle) {
@@ -104,7 +107,7 @@ public class LauncherSubsystem extends SubsystemBase {
     }
 
     public Angle getHoodPosition() {
-        return io.getHoodPosition();
+        return Units.Degrees.of(inputs.hoodPositionDegrees);
     }
 
     public void setLauncherPercentOutput(double goalOutput) {
@@ -149,7 +152,8 @@ public class LauncherSubsystem extends SubsystemBase {
     public void periodic() {
         // Must run before anything reads the hood position. periodic() is called in
         // simulation too, so the IO only needs this one call site.
-        io.periodic();
+        io.updateInputs(inputs);
+        Logger.processInputs("Launcher", inputs);
 
         SmartDashboard.putNumber("Launcher/Hood angle", getHoodPosition().in(Units.Degrees));
         SmartDashboard.putNumber("Launcher/Launcher Velocity", getLauncherVelocity().in(Units.RotationsPerSecond));

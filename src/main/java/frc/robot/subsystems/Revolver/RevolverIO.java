@@ -1,19 +1,19 @@
 package frc.robot.subsystems.Revolver;
 
-import edu.wpi.first.units.measure.AngularVelocity;
-
-import edu.wpi.first.units.Units;
+import org.littletonrobotics.junction.AutoLog;
 
 public interface RevolverIO {
 
-    public default void setRevolverPercentOutput(double percentOutput) {}
-
-    public default AngularVelocity getRevolverVelocity() {
-        return Units.RadiansPerSecond.of(0);
+    @AutoLog
+    public static class RevolverIOInputs {
+        public double velocityRotationsPerSec = 0.0;
+        public double statorCurrentAmps = 0.0;
     }
+
+    public default void updateInputs(RevolverIOInputs inputs) {}
+
+    public default void setRevolverPercentOutput(double percentOutput) {}
 
     public default void periodic() {}
 
-
-    
 }

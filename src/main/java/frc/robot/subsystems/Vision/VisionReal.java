@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -72,20 +73,15 @@ public class VisionReal implements VisionInterface {
     }
 
     @Override
-    public void addVisionMeasurements() {
+    public void updateInputs(VisionIOInputs inputs) {
 
         configureLimelightMegatag(limelight);
 
         Optional<PoseEstimate> frontPoseEstimate = BotPose.BLUE_MEGATAG2.get(limelight).filter(p -> !rejectPose(p));
 
-        if (frontPoseEstimate.isPresent()) {
-            SmartDashboard.putBoolean("Vision/Front Estimated", true);
-            PoseEstimate poseEstimate = frontPoseEstimate.get();
-            drivetrain.addVisionMeasurement(poseEstimate.pose.toPose2d(), poseEstimate.timestampSeconds);
-
-        } else {
-            SmartDashboard.putBoolean("Vision/Front Estimated", false);
-        }
+        SmartDashboard.putBoolean("Vision/Front Estimated", frontPoseEstimate.isPresent());
+        inputs.poseObservations = frontPoseEstimate.map(p -> new Pose3d[] {p.pose}).orElse(new Pose3d[0]);
+        inputs.observationTimestamps = frontPoseEstimate.map(p -> new double[] {p.timestampSeconds}).orElse(new double[0]);
 
         // Timmy: Mom...I'm Hungary,
         // Mum: Why don't you Czech the fridge.

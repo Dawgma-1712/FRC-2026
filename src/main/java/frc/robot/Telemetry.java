@@ -1,6 +1,5 @@
 package frc.robot;
 
-import org.littletonrobotics.junction.Logger;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
@@ -98,14 +97,7 @@ public class Telemetry {
         driveOdometryFrequency.set(1.0 / state.OdometryPeriod);
 
 
-        // ADD AdvantageKit output logging
-        Logger.recordOutput("Drive/Pose", state.Pose);
-        Logger.recordOutput("Drive/Speeds", state.Speeds);
-        Logger.recordOutput("Drive/ModuleStates", state.ModuleStates);
-        Logger.recordOutput("Drive/ModuleTargets", state.ModuleTargets);
-        Logger.recordOutput("Drive/ModulePositions", state.ModulePositions);
-        Logger.recordOutput("Drive/OdometryPeriod", state.OdometryPeriod);
-
+        // AdvantageKit logging lives in CommandSwerveDrivetrain.periodic(), this runs on the odometry thread
 
         /* Also write to log file */
         SignalLogger.writeStruct("DriveState/Pose", Pose2d.struct, state.Pose);
@@ -128,12 +120,6 @@ public class Telemetry {
         m_moduleSpeeds[i].setAngle(state.ModuleStates[i].angle);
         m_moduleDirections[i].setAngle(state.ModuleStates[i].angle);
         m_moduleSpeeds[i].setLength(state.ModuleStates[i].speedMetersPerSecond / (2 * MaxSpeed));
-
-        // Log individual module data
-        Logger.recordOutput("Drive/Module" + i + "/Speed",
-            state.ModuleStates[i].speedMetersPerSecond);
-        Logger.recordOutput("Drive/Module" + i + "/Angle",
-            state.ModuleStates[i].angle.getDegrees());
         }
     }
 }

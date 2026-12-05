@@ -16,8 +16,6 @@ public class ClimberIOReal implements ClimberIO {
     private final TalonFX climberMotor = new TalonFX(IdConstants.CLIMBER_MOTOR_ID);
     private final TalonFX climberFollowerMotor = new TalonFX(IdConstants.CLIMBER_FOLLOWER_ID);
 
-    private double climberPos = 0.0;
-
     private final MotionMagicVoltage requestControl = new MotionMagicVoltage(0);
 
 
@@ -57,9 +55,8 @@ public class ClimberIOReal implements ClimberIO {
     }
 
     @Override
-    public double getClimberPosition(){
-        climberPos = climberMotor.getPosition().getValueAsDouble();
-        return climberPos;
+    public void updateInputs(ClimberIOInputs inputs) {
+        inputs.positionRotations = climberMotor.getPosition().getValueAsDouble();
     }
 
     @Override

@@ -8,6 +8,7 @@ public class VisionSubsystem extends SubsystemBase {
 
     private final CommandSwerveDrivetrain drivetrain;
     private final VisionInterface visionIO;
+    private final VisionIOInputsAutoLogged inputs = new VisionIOInputsAutoLogged();
 
     public VisionSubsystem(CommandSwerveDrivetrain drivetrain, VisionInterface visionInterface) {
         this.drivetrain = drivetrain;
@@ -16,6 +17,11 @@ public class VisionSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
-        visionIO.addVisionMeasurements();
+        visionIO.updateInputs(inputs);
+        Logger.processInputs("Vision", inputs);
+
+        for (int i = 0; i < inputs.poseObservations.length; i++) {
+            drivetrain.addVisionMeasurement(inputs.poseObservations[i].toPose2d(), inputs.observationTimestamps[i]);
+        }
     }
 }

@@ -9,10 +9,13 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
+import org.littletonrobotics.junction.Logger;
+
 
 public class IntakeSubsystem extends SubsystemBase {
 
     IntakeIO io;
+    private final IntakeIOInputsAutoLogged inputs = new IntakeIOInputsAutoLogged();
     private boolean intakeDown = false;
     
     public IntakeSubsystem(IntakeIO io){
@@ -51,7 +54,7 @@ public class IntakeSubsystem extends SubsystemBase {
     }
 
     public Angle getGoalAngle() {
-        return io.getGoalAngle();
+        return Units.Degrees.of(inputs.goalAngleDegrees);
     }
 
     public Command setAngle(Angle target) {
@@ -70,11 +73,14 @@ public class IntakeSubsystem extends SubsystemBase {
     }
 
     public Angle getAngle() {
-        return io.getAngle();
+        return Units.Degrees.of(inputs.angleDegrees);
     }
 
     @Override
     public void periodic() {
+        io.updateInputs(inputs);
+        Logger.processInputs("Intake", inputs);
+
         SmartDashboard.putNumber("Intake/Intake angle", getAngle().in(Units.Degrees));
         SmartDashboard.putNumber("Intake/Intake Goal Angle", getGoalAngle().in(Units.Degrees));
         io.controlLoop();

@@ -2,6 +2,7 @@ package frc.robot.subsystems.Launcher;
 
 import static edu.wpi.first.units.Units.Degrees;
 
+import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -83,18 +84,8 @@ public class LauncherIOReal implements LauncherIO {
     }
 
     @Override
-    public AngularVelocity getLauncherVelocity() {
-        return launcherVelocitySignal.refresh().getValue();
-    }
-
-    @Override
     public void setKickerPercentOutput(double percentOutput) {
         kickerKraken.set(percentOutput);
-    }
-
-    @Override
-    public AngularVelocity getKickerVelocity() {
-        return kickerVelocitySignal.refresh().getValue();
     }
 
     @Override
@@ -119,23 +110,30 @@ public class LauncherIOReal implements LauncherIO {
         hoodGoalAngle = goalAngle.in(Degrees) > MAX_HOOD_ANGLE ? Degrees.of(MAX_HOOD_ANGLE) : goalAngle;
     }
 
-    @Override
-    public Angle getHoodPosition() {
+    private Angle getHoodPosition() {
         return Degrees.of(-cumulativeEncoderDegrees / HOOD_GEAR_RATIO);
     }
 
     /**
-     * Accumulates hood encoder motion. Must be called exactly once per robot loop,
+     * Reads sensors and accumulates hood encoder motion. Must be called exactly once per robot loop,
      * before hoodControlLoop().
      */
     @Override
-    public void periodic() {
-        boolean connected = hoodEncoder.isConnected();
-        SmartDashboard.putBoolean("Launcher/Hood Encoder Connected", connected);
-        if (!connected) {
-            return;
-        }
+    public void updateInputs(LauncherIOInputs inputs) {
+        BaseStatusSignal.refreshAll(launcherVelocitySignal, kickerVelocitySignal);
+        inputs.launcherVelocityRotationsPerSec = launcherVelocitySignal.getValueAsDouble();
+        inputs.kickerVelocityRotationsPerSec = kickerVelocitySignal.getValueAsDouble();
 
+        boolean connected = hoodEncoder.isConnected();
+        inputs.hoodEncoderConnected = connected;
+        SmartDashboard.putBoolean("Launcher/Hood Encoder Connected", connected);
+        if (connected) {
+            accumulateHoodEncoder();
+        }
+        inputs.hoodPositionDegrees = getHoodPosition().in(Degrees);
+    }
+
+    private void accumulateHoodEncoder() {
         double currentRaw = hoodEncoder.get();
         if (hoodZeroed) {
             cumulativeEncoderDegrees += MathUtil.inputModulus(currentRaw - lastRawAngle, -180, 180);

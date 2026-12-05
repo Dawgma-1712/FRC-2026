@@ -254,9 +254,15 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     @Override
     public void periodic() {
 
-        m_field.setRobotPose(getState().Pose);
+        SwerveDriveState state = getState();
+        m_field.setRobotPose(state.Pose);
 
-        Logger.recordOutput("Drive/Pose3d", new Pose3d(getState().Pose));
+        Logger.recordOutput("Drive/Pose", state.Pose);
+        Logger.recordOutput("Drive/Pose3d", new Pose3d(state.Pose));
+        Logger.recordOutput("Drive/Speeds", state.Speeds);
+        Logger.recordOutput("Drive/ModuleStates", state.ModuleStates);
+        Logger.recordOutput("Drive/ModuleTargets", state.ModuleTargets);
+        Logger.recordOutput("Drive/OdometryPeriod", state.OdometryPeriod);
 
         /*
          * Periodically try to apply the operator perspective.

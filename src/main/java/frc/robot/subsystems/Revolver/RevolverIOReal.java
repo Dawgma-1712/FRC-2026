@@ -1,5 +1,6 @@
 package frc.robot.subsystems.Revolver;
 
+import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -48,8 +49,11 @@ public class RevolverIOReal implements RevolverIO {
     }
 
     @Override
-    public AngularVelocity getRevolverVelocity() {
-        return velocitySignal.getValue();
+    public void updateInputs(RevolverIOInputs inputs) {
+        // cached signals don't update on their own, they have to be refreshed every loop
+        BaseStatusSignal.refreshAll(velocitySignal, statorCurrentSignal);
+        inputs.velocityRotationsPerSec = velocitySignal.getValueAsDouble();
+        inputs.statorCurrentAmps = statorCurrentSignal.getValueAsDouble();
     }
 
     @Override

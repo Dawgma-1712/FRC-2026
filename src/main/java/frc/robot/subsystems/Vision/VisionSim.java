@@ -1,5 +1,7 @@
 package frc.robot.subsystems.Vision;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.littletonrobotics.junction.Logger;
@@ -44,12 +46,16 @@ public class VisionSim implements VisionInterface {
     }
 
     @Override
-    public void addVisionMeasurements() {
+    public void updateInputs(VisionIOInputs inputs) {
         // ponytail: uses the odometry pose as "truth", so vision can't correct drift that the sim never creates
         visionSim.update(drivetrain.getState().Pose);
 
-        back.update();
-        front.update();
+        List<EstimatedRobotPose> estimates = new ArrayList<>();
+        back.update(estimates);
+        front.update(estimates);
+
+        inputs.poseObservations = estimates.stream().map(e -> e.estimatedPose).toArray(Pose3d[]::new);
+        inputs.observationTimestamps = estimates.stream().mapToDouble(e -> e.timestampSeconds).toArray();
     }
 
     /** One simulated camera plus the pose estimator that reads its results. */
@@ -79,7 +85,7 @@ public class VisionSim implements VisionInterface {
             poseEstimator = new PhotonPoseEstimator(VisionConstants.APRIL_TAG_POSES, robotToCamera);
         }
 
-        void update() {
+        void update(List<EstimatedRobotPose> estimates) {
             for (PhotonPipelineResult result : camera.getAllUnreadResults()) {
                 Optional<EstimatedRobotPose> estimate = poseEstimator.estimateCoprocMultiTagPose(result);
                 if (estimate.isEmpty()) estimate = poseEstimator.estimateLowestAmbiguityPose(result);
@@ -92,9 +98,8 @@ public class VisionSim implements VisionInterface {
 
                 if (estimate.isEmpty()) continue;
 
-                Pose3d pose = estimate.get().estimatedPose;
-                Logger.recordOutput("Vision/" + name + "/EstimatedPose", pose);
-                drivetrain.addVisionMeasurement(pose.toPose2d(), estimate.get().timestampSeconds);
+                Logger.recordOutput("Vision/" + name + "/EstimatedPose", estimate.get().estimatedPose);
+                estimates.add(estimate.get());
             }
         }
     }

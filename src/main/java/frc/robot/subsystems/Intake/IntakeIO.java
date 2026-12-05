@@ -2,10 +2,20 @@ package frc.robot.subsystems.Intake;
 
 import java.util.function.Supplier;
 
-import edu.wpi.first.units.Units;
+import org.littletonrobotics.junction.AutoLog;
+
 import edu.wpi.first.units.measure.Angle;
 
 public interface IntakeIO {
+
+    @AutoLog
+    public static class IntakeIOInputs {
+        public double angleDegrees = 0.0;
+        public double goalAngleDegrees = 0.0;
+        public boolean angleEncoderConnected = false;
+    }
+
+    public default void updateInputs(IntakeIOInputs inputs) {}
 
     public default void setIntakeMotorSpeed(double percentOutput) {}
 
@@ -15,17 +25,9 @@ public interface IntakeIO {
 
     public default void setAngle(Angle target) {}
 
-    public default Angle getAngle() {
-        return Units.Degrees.of(0);
-    }
-
     public default void holdPosition() {}
     
     public default void controlLoop() {}
     
     public default void simPeriodic() {}
-
-    public default Angle getGoalAngle() {
-        return Units.Degrees.of(0);
-    }
 }

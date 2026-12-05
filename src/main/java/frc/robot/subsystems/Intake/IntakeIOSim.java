@@ -40,7 +40,7 @@ public class IntakeIOSim implements IntakeIO {
     public void simPeriodic() {
         
         currentState = trapezoidProfile.calculate(0.020, currentState, goalState);  // instead of passing the goal position to the pid controller, we can use the trapezoidal profile instead to avoid giant jumps in voltage.
-        double pidOutput = pidController.calculate(getAngle().in(Units.Degrees), currentState.position);
+        double pidOutput = pidController.calculate(0.0, currentState.position);  // ponytail: no simulated arm yet, angle was always 0
 
         double positionRadians = Math.toRadians(currentState.position);
         double velocityRadiansPerSecond = Math.toRadians(currentState.velocity);

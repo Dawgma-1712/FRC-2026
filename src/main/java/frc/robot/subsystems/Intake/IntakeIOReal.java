@@ -173,14 +173,15 @@ public class IntakeIOReal implements IntakeIO {
     }
 
     @Override
-    public Angle getAngle() {
-        double degrees = angleEncoder.get();
-        return Degrees.of(degrees >= 350 ? degrees - 360 : degrees);
+    public void updateInputs(IntakeIOInputs inputs) {
+        inputs.angleDegrees = getAngle().in(Degrees);
+        inputs.goalAngleDegrees = goalState.position;
+        inputs.angleEncoderConnected = angleEncoder.isConnected();
     }
 
-    @Override
-    public Angle getGoalAngle() {
-        return Degrees.of(goalState.position);
+    private Angle getAngle() {
+        double degrees = angleEncoder.get();
+        return Degrees.of(degrees >= 350 ? degrees - 360 : degrees);
     }
 
     private void updateVelocity() {

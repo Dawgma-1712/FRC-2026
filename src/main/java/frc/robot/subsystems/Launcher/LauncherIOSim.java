@@ -42,10 +42,4 @@ public class LauncherIOSim implements LauncherIO {
     public void intakeFuel() {
         fuelStored++;
     }
-
-    @Override
-    public void periodic() {
-
-        
-    }
 }
